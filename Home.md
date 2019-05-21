@@ -10,7 +10,15 @@ Each entity in the system is backed by an event stream, being the complete order
 
 ### Updating an entity (Command functions)
 
+To update the state of an entity you need to create an instance of the [[eventstream class]] with the identity of the entity to be updated and then append one or more events to its [[event stream]] to effect the change.
+
+This can be done using the [[eventstream binding attribute|eventstream attribute]] to have the event stream class created by dependency injection when the azure function is instantiated.
+
 ### Getting the state of an entity (Query functions)
+
+To get the state of an entity you need to create an instance of the [[projection class]] with the identity of the entity to be queried and the name of the projection to run over the [[event stream]] to retrieve that state.
+
+This can be done using the [[projection binding attribute|projection attribute]] to have the specific projection class created by dependency injection when the azure function is instantiated.
 
 ### Configuration
 
@@ -21,7 +29,12 @@ _(NB: If they are stored in config files be careful not to add these to any publ
 
 ### Event streams overview
 
+An event stream is the sequential history of all the events that have occurred to an entity over its life history. 
+(More detail in [[this overview|Event Stream]])
+
 ### Projections overview
+A projection is a piece of code that runs over the event stream for an entity in order to derive some state information about that entity. 
+(More detail in [[this overview|Projection]])
 
 ### AppendBlob implementation
 
