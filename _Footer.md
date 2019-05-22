@@ -1,0 +1,1 @@
+[Video introducing CQRS and Event Sourcing](https://www.youtube.com/watch?v=kpM5gCLF1Zc&t=172s)
