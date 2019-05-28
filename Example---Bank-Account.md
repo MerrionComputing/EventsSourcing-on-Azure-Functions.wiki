@@ -72,8 +72,171 @@ public static async Task<HttpResponseMessage> OpenAccountRun(
 ```
 
 ## 2. Getting the account balance
+To get the balance of the account we need to run a [[projection]] over the bank account event stream which handles the **money deposited** event and the **money withdrawn** event to give the balance as at a given point.
 
+```csharp
+   public class Balance
+        : ProjectionBase,
+        IHandleEventType<MoneyDeposited>,
+        IHandleEventType<MoneyWithdrawn >
+    {
+
+        private decimal currentBalance;
+
+        /// <summary>
+        /// The current balance after the projection has run over a bank account event stream
+        /// </summary>
+        public decimal CurrentBalance
+        {
+            get
+            {
+                return currentBalance;
+            }
+        }
+
+
+
+        public void HandleEventInstance(MoneyDeposited eventInstance)
+        {
+            if (null != eventInstance )
+            {
+                currentBalance += eventInstance.AmountDeposited;
+            }
+        }
+
+        public void HandleEventInstance(MoneyWithdrawn eventInstance)
+        {
+            if (null != eventInstance )
+            {
+                currentBalance -= eventInstance.AmountWithdrawn;
+            }
+        }
+    }
+```
+
+Then this needs to be run from the Azure function in order to get the balance for the requested account number.
+
+```csharp
+   [FunctionName("GetBalance")]
+   public static async Task<HttpResponseMessage> GetBalanceRun(
+     [HttpTrigger(AuthorizationLevel.Function, "GET", Route = "GetBalance/{accountnumber}")]HttpRequestMessage req,
+     string accountnumber,
+     [Projection("Bank", "Account", "{accountnumber}", nameof(Balance))] Projection prjBankAccountBalance)
+   {
+
+       string result = $"No balance found for account {accountnumber}";
+
+       if (null != prjBankAccountBalance)
+       {
+           if (await prjBankAccountBalance.Exists())
+           {
+               Balance projectedBalance = await prjBankAccountBalance.Process<Balance>();
+               if (null != projectedBalance)
+               {
+                   result = $"Balance for account {accountnumber} is ${projectedBalance.CurrentBalance} (As at record {projectedBalance.CurrentSequenceNumber}) ";
+               }
+           }
+           else
+           {
+               result = $"Account {accountnumber} is not yet created - cannot retrieve a balance for it";
+           }
+       }
+
+       return req.CreateResponse(System.Net.HttpStatusCode.OK, result);
+   }
+```
 
 ## 3. Depositing money
 
+Depositing money is the simplest of all operations - we simply need to be sure that the account exists.
+
+```csharp
+   [FunctionName("DepositMoney")]
+   public static async Task<HttpResponseMessage> DepositMoneyRun(
+     [HttpTrigger(AuthorizationLevel.Function, "POST", Route = "DepositMoney/{accountnumber}")]HttpRequestMessage req,
+         string accountnumber,
+         [EventStream("Bank", "Account", "{accountnumber}")]  EventStream bankAccountEvents)
+   {
+       if (!await bankAccountEvents.Exists())
+       {
+           return req.CreateResponse(System.Net.HttpStatusCode.Forbidden, $"Account {accountnumber} does not exist");
+       }
+       else
+       {
+           // get the request body...
+           MoneyDepositData data = await req.Content.ReadAsAsync<MoneyDepositData>();
+           // create a deposited event
+           DateTime dateDeposited = DateTime.UtcNow;
+           Account.Events.MoneyDeposited evDeposited = new Account.Events.MoneyDeposited()
+           {
+               LoggedDepositDate = dateDeposited,
+               AmountDeposited = data.DepositAmount,
+               Commentary = data.Commentary,
+               Source = data.Source
+           };
+
+           await bankAccountEvents.AppendEvent(evDeposited);
+
+           return req.CreateResponse(System.Net.HttpStatusCode.OK, $"{data.DepositAmount} deposited to account {accountnumber} ");
+       }
+   }
+```
+
 ## 4. Withdrawing money
+
+Withdrawing money requires running the **balance** [[projection]] to make sure that the account has the funds available to withdraw and only if it does, post the withdrawal event.  When posting the withdrawal event we pass in the sequence number returned by the [[projection]] and if any other events have been written to the event stream since then an error is thrown and our withdrawal event is not appended.
+
+```csharp
+ [FunctionName("WithdrawMoney")]
+ public static async Task<HttpResponseMessage> WithdrawMoneyRun(
+    [HttpTrigger(AuthorizationLevel.Function, "POST", Route = "WithdrawMoney/{accountnumber}")]HttpRequestMessage req,
+         string accountnumber,
+         [EventStream("Bank", "Account", "{accountnumber}")]  EventStream bankAccountEvents,
+         [Projection("Bank", "Account", "{accountnumber}", nameof(Balance))] Projection prjBankAccountBalance)
+   {
+       if (!await bankAccountEvents.Exists())
+       {
+           return req.CreateResponse(System.Net.HttpStatusCode.Forbidden, $"Account {accountnumber} does not exist");
+       }
+       else
+       {
+           // get the request body...
+           MoneyWithdrawnData  data = await req.Content.ReadAsAsync<MoneyWithdrawnData>();
+           // get the current account balance
+           Balance projectedBalance = await prjBankAccountBalance.Process<Balance>();
+           if (null != projectedBalance)
+           {
+               if (projectedBalance.CurrentBalance >= data.AmountWithdrawn)
+               {
+                   // attempt the withdrawal
+                   DateTime dateWithdrawn = DateTime.UtcNow;
+                   Account.Events.MoneyWithdrawn evWithdrawn = new Account.Events.MoneyWithdrawn()
+                   {
+                       LoggedWithdrawalDate = dateWithdrawn,
+                       AmountWithdrawn = data.AmountWithdrawn ,
+                       Commentary = data.Commentary 
+                   };
+                   try
+                   {
+                       await bankAccountEvents.AppendEvent(evWithdrawn, projectedBalance.CurrentSequenceNumber);
+                   }
+                   catch (EventSourcingOnAzureFunctions.Common.EventSourcing.Exceptions.EventStreamWriteException exWrite  )
+                   {
+                       return req.CreateResponse(System.Net.HttpStatusCode.Forbidden, $"Failed to write withdrawal event {exWrite.Message}");
+                   }
+                   return req.CreateResponse(System.Net.HttpStatusCode.OK, $"{data.AmountWithdrawn } withdrawn from account {accountnumber} ");
+               }
+               else
+               {
+                   return req.CreateResponse(System.Net.HttpStatusCode.Forbidden, $"Account {accountnumber} does not have sufficent funds for the withdrawal of {data.AmountWithdrawn} (Current balance: {projectedBalance.CurrentBalance} )");
+               }
+           }
+           else
+           {
+               return req.CreateResponse(System.Net.HttpStatusCode.Forbidden, $"Unable to get current balance for account {accountnumber}");
+           }
+       }
+   }
+```
+
+You could implement a retry process to run the projection and if there is still sufficient balance then attempt to post the event a second time but you should always be prepared for the command to fail if this cannot be done.
