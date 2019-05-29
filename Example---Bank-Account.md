@@ -71,6 +71,21 @@ public static async Task<HttpResponseMessage> OpenAccountRun(
    }
 ```
 
+Note that the **Exists()** call is a non blocking call so it is possible that another function might trigger at the same time as this one and give rise to a concurrency issue.  If that is a concern there is an additional optional parameter that you can set in the **AppendEvent** call named `streamConstraint`.  Setting this to `MustBeNew` will cause a run time error to occur if an attempt is made to write to an event stream which some other process has already created.
+
+```csharp
+      try
+      {
+         await bankAccountEvents.AppendEvent(evtOpened,
+              streamConstraint: EventStreamExistenceConstraint.MustBeNew
+              );
+      }
+      catch (EventStreamWriteException exWrite)
+      {
+          return req.CreateResponse(System.Net.HttpStatusCode.Conflict, $"Account {accountnumber} had a conflict error on creation {exWrite.Message }");
+      }
+```
+
 ## 2. Getting the account balance
 To get the balance of the account we need to run a [[projection]] over the bank account event stream which handles the **money deposited** event and the **money withdrawn** event to give the balance as at a given point.
 
