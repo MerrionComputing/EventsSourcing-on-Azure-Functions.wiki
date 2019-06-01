@@ -161,6 +161,32 @@ Then this needs to be run from the Azure function in order to get the balance fo
    }
 ```
 
+### 2.1 Getting the balance as at a point in time
+
+One huge advantage of event sourcing is that is easy to get the state of an entity as at a given point in time by only running the [[projection]] over the [[event stream]] up until that point in time.  To do this for the **Get Balance** function you would change it thus:
+
+```csharp
+      if (await prjBankAccountBalance.Exists())
+      {
+         // Get request body
+         Nullable<DateTime> asOfDate = null;
+         if (null != req.Content)
+         {
+             dynamic data = await req.Content.ReadAsAsync<object>();
+             if (null != data)
+             {
+                  asOfDate = data.AsOfDate;
+             }
+         }
+                    
+         Balance projectedBalance = await prjBankAccountBalance.Process<Balance>(asOfDate );
+         if (null != projectedBalance)
+         {
+              result = $"Balance for account {accountnumber} is ${projectedBalance.CurrentBalance} (As at record {projectedBalance.CurrentSequenceNumber}) ";
+          }
+      }
+```
+
 ## 3. Depositing money
 
 Depositing money is the simplest of all operations - we simply need to be sure that the account exists.
