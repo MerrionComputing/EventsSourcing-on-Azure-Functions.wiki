@@ -43,11 +43,7 @@ An example of that data in the blob would look something like:
         "Commentary": "Initial open account testing "
       }
     },
-    "Who": null,
-    "Source": null,
-    "Commentary": null,
-    "CorrelationIdentifier": null,
-    "WriteTime": "0001-01-01T00:00:00"
+    "WriteTime": "2019-05-29T21:00:00"
   },
   {
     "$type": "EventSourcingOnAzureFunctions.Common.EventSourcing.Implementation.AzureStorage.AppendBlob.BlobBlockJsonWrappedEvent, EventSourcingOnAzureFunctions.Common",
@@ -61,15 +57,11 @@ An example of that data in the blob would look something like:
         "Commentary": "Opening deposit",
         "Source": null,
         "TransactionCorrelationIdentifier": null,
-        "LoggedDepositDate": "2019-05-29T20:41:49.4357208Z",
-        "ExpectedFundsClearedDate": "0001-01-01T00:00:00"
+        "LoggedDepositDate": "2019-05-29T21:41:49.4357208Z",
+        "ExpectedFundsClearedDate": "2019-06-04T00:00:00"
       }
     },
-    "Who": null,
-    "Source": null,
-    "Commentary": null,
-    "CorrelationIdentifier": null,
-    "WriteTime": "0001-01-01T00:00:00"
+    "WriteTime": "2019-05-29T21:41:49"
   },
   {
     "$type": "EventSourcingOnAzureFunctions.Common.EventSourcing.Implementation.AzureStorage.AppendBlob.BlobBlockJsonWrappedEvent, EventSourcingOnAzureFunctions.Common",
@@ -84,11 +76,7 @@ An example of that data in the blob would look something like:
         "ExistingCustomerIdentifier": null
       }
     },
-    "Who": null,
-    "Source": null,
-    "Commentary": null,
-    "CorrelationIdentifier": null,
-    "WriteTime": "0001-01-01T00:00:00"
+    "WriteTime": "2019-05-29T22:01:49"
   }
 ]
 ```
