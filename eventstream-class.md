@@ -15,10 +15,16 @@ The `EventStream` class allows you to append [[events]] onto a specific event st
 ### AppendEvent
 
 ```csharp
-public async Task AppendEvent(IEvent eventToAdd)
+public async Task AppendEvent(object eventToAdd,
+                              int? expectedTopSequence = null,
+                              EventStreamExistenceConstraint streamConstraint = EventStreamExistenceConstraint.Loose)
 ```
 
 Appends the given event onto the [[event stream]] for the entity.
+
+* **eventToAdd** - The instance of the event to append to the end of the event stream
+* **expectedTopSequence** _(Optional)_ The highest sequence we expect on the event stream.  This can be set to prevent an event being written if the actual top of the event stream is higher than the expected top - potentially indicating a data consistency issue.
+* **streamConstraint ** _(Optional)_ A constraint on the existence of the event stream to apply when applying the event.
 
 ### CreateIfNotExists
 
@@ -42,4 +48,4 @@ Does the event stream identified by the domain/type/instance exist yet?
 public void SetContext(IWriteContext context)
 ```
 
-Set the writer context which is used to "wrap" events written so we know who wrote them (and when and why)
+Set the writer context which is used to "wrap" events written so we know who wrote them (and when and why).
