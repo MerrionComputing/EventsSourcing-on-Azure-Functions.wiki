@@ -87,3 +87,5 @@ In the Azure Table implementation the *domain* is used to navigate to the storag
 
 There are special fields (e.g. **EventType** ) for the event context information.
 
+The record with a *row key* of **0000000000** is the information record that holds the current sequence number and context information for the whole event stream for the instance unique identifier.  Access to this record enforces concurrency checking.
+
