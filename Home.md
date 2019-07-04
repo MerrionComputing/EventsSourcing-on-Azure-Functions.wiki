@@ -39,3 +39,7 @@ A projection is a piece of code that runs over the event stream for an entity in
 ### AppendBlob implementation
 
 In this implementation each entity gets its own event stream in a blob where the path and filename reflect the combination of domain, entity type and unique entity instance identifier.  Events are stored in JSON and appended to the end of the blob.
+
+### Azure Table implementation
+
+In this implementation the domain and entity type specify the specific table that the event stream is stored in and the unique entity instance identifier is the partition key in that table.  Events are stored in that table with the sequence number (incremental and zero padded) stored in the row key.
