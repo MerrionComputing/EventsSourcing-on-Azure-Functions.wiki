@@ -25,6 +25,18 @@ This can be done using the [[projection binding attribute|projection attribute]]
 The connection string(s) to use to connect to the backing storage mechanism are read from the environment variables (and can therefore be set by the Azure portal for your functions application) or if not present there they can be read from your `.config` files.
 _(NB: If they are stored in config files be careful not to add these to any public source control)_
 
+As well as the connection strings, there are two aspects of the system configuration that can be changed without recompiling or redeploying the function app. that uses this event sourcing library: 
+[EventStreamSettings] are the settings that describe how the physical data underlying an event stream are stored and [EventMaps] which defines how event names (in business terms) are mapped to .NET classes.
+
+In the latter case this can also be set at compile time with the `EventName` attribute.
+
+The run time configuration is via environment strings where the key is the identifier of the event stream and the value is the setting in *;* separated format.
+
+e.g. `Bank.Account = Table;Bank.Account.ConnectionStringName`
+You can replace the domain or entity type names with ALL to apply a global setting e.g.:-
+`Bank.ALL = Table;RetailBankTableConnectionString`
+
+
 ## How it works
 
 ### Event streams overview
