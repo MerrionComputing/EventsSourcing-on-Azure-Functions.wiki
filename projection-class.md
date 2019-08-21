@@ -24,4 +24,28 @@ This runs the projection over the [events] in the given event stream and returns
 
 ## Creating a projection to run
 
-The easiest way to create a new projection to run is to start by creating a class that inherits from the [[ProjectionBase class]]
+The easiest way to create a new projection to run is to start by creating a class that inherits from the [[ProjectionBase class]].  You then add an implementation of the interface [[IHandleEventType |IHandleEventType interface]] for each type of event that the projection cares about.
+
+```csharp
+    /// <summary>
+    /// The running balance of the account
+    /// </summary>
+    public class Balance
+        : ProjectionBase,
+        IHandleEventType<MoneyDeposited>,
+        IHandleEventType<MoneyWithdrawn >
+    {
+```
+Then perform whatever operation(s) you need to on receipt of that event type when it is read from the stream:
+
+```csharp
+        public void HandleEventInstance(MoneyDeposited eventInstance)
+        {
+            if (null != eventInstance )
+            {
+                currentBalance += eventInstance.AmountDeposited;
+            }
+        }
+```
+
+When the `Process` method is called it will run all the events through this in order and return the class when done - from which you can get any state properties.
