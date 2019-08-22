@@ -141,16 +141,11 @@ _(In practice there are many more event types that would impact the account bala
 
 In order to persist the events (in an [[Event Stream]] ) the system needs to be configured with how you are going to store the data.  
 
-This is done in the `EventStreamSettings` section in the **settings.json** file for your application as follows:
-```json
-  "EventStreamSettings": {
-    "Bank.Account": {
-      "Storage": "Table",
-      "ConnectionStringName": "Bank.Account.StorageConnectionString"
-    }
-  }
-```
-The setting **key** is the domain name and entity type name to be stored using that setting, the **Storage** setting can be "AppendBlob" or "Table" and the **ConnectionStringName** is the name of the connection string to use to connect to the underlying storage.
+This is done in the application environment strings which can be set in the Azure portal.
+
+`[entity type key]=[storage type];[connection string name]`
+
+The setting **entity type key** is the domain name and entity type name to be stored using that setting, the **storage type** setting can be "AppendBlob" or "Table" and the **connection string name** is the name of the connection string to use to connect to the underlying storage.
 
 In addition, if you want to use event names that are not your application `class` names you can map between them and the .NET class that implements them with the `EventMaps` section.
 
@@ -163,3 +158,4 @@ In addition, if you want to use event names that are not your application `class
   }
 ```
 
+These can also be baked in at design time using the [[eventname attribute]] in your code.
