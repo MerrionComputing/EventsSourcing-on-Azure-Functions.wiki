@@ -342,3 +342,8 @@ Because the overdraft limit can be changed over time we need a new projection wh
         }
     }
 ```
+
+## New command - setting the overdraft limit
+
+A new command is added to the system which sets the overdraft limits.  The constraints for this command are that the account must already exists and that the existing balance must not be below any new overdraft limit set - i.e. you cannot reduce the overdraft facility if the account if overdrawn by more than the new facility.
+_(This is to illustrate a consistency issue and may not be a real world business rule)_
