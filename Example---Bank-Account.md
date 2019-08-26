@@ -311,3 +311,34 @@ This event is appended to the bank account's event stream to indicate that a new
 ## New projection - Effective overdraft limit
 
 Because the overdraft limit can be changed over time we need a new projection which gets the current overdraft limit in effect.  The only event this new projection cares about is the **overdraft limit set** event and it just updates the current limit when it encounters this event.
+
+```csharp
+    /// <summary>
+    /// The overdraft limit in force for this account
+    /// </summary>
+    public class OverdraftLimit
+        : ProjectionBase,
+        IHandleEventType<OverdraftLimitSet>
+    {
+        private decimal currentOverdraft;
+
+        /// <summary>
+        /// The overdraft limit found for a bank account event stream
+        /// </summary>
+        public decimal CurrentOverdraftLimit
+        {
+            get
+            {
+                return currentOverdraft;
+            }
+        }
+
+        public void HandleEventInstance(OverdraftLimitSet eventInstance)
+        {
+            if (null != eventInstance)
+            {
+                currentOverdraft = eventInstance.OverdraftLimit;
+            }
+        }
+    }
+```
