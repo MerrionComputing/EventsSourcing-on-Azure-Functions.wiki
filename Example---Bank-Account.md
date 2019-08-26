@@ -281,3 +281,33 @@ Withdrawing money requires running the **balance** [[projection]] to make sure t
 ```
 
 You could implement a retry process to run the projection and if there is still sufficient balance then attempt to post the event a second time but you should always be prepared for the command to fail if this cannot be done.
+
+# Example of a change request: overdrafts
+
+In a real system, new requirements and changes will be required throughout the project's entire existence.  To illustrate how this would happen in an event sourced world I am adding a change to allow for an overdraft facility to be added to an existing account to allow the account to have a balance below zero.
+
+## New event - Overdraft Limit Set
+
+```csharp
+    [EventName("Overdraft Limit Set")]
+    public class OverdraftLimitSet
+    {
+
+        /// <summary>
+        /// The maximum amount the account can be overdrawn
+        /// </summary>
+        public decimal OverdraftLimit { get; set; }
+
+        /// <summary>
+        /// Additional notes on the overdraft being set
+        /// </summary>
+        public string Commentary { get; set; }
+
+    }
+```
+
+This event is appended to the bank account's event stream to indicate that a new overdraft limit is in effect.  Any attempt to make a withdrawal after this point needs to take the overdraft limit into effect.  To remove the overdraft limit we post a new **overdraft limit set** event with a limit of zero.
+
+## New projection - Effective overdraft limit
+
+Because the overdraft limit can be changed over time we need a new projection which gets the current overdraft limit in effect.  The only event this new projection cares about is the **overdraft limit set** event and it just updates the current limit when it encounters this event.
