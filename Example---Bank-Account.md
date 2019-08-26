@@ -403,3 +403,85 @@ _(This is to illustrate a consistency issue and may not be a real world business
             }
         }
 ```
+
+## Modified command : Withdraw money
+
+The withdraw money command needs to know about the overdraft in order to include it in the decision as to whether or not a withdrawal is allowed.  You can either modify the **Balance** projection also to return the overdraft limit or use the new **Overdraft Limit** projection in tandem with the balance projection.
+(_In the latter case you need to make sure they are operating off the same **Current sequence number** to prevent the possibility of a concurrency issue)
+
+```csharp
+        [FunctionName("WithdrawMoney")]
+        public static async Task<HttpResponseMessage> WithdrawMoneyRun(
+              [HttpTrigger(AuthorizationLevel.Function, "POST", Route = @"WithdrawMoney/{accountnumber}")]HttpRequestMessage req,
+              string accountnumber,
+              [EventStream("Bank", "Account", "{accountnumber}")]  EventStream bankAccountEvents,
+              [Projection("Bank", "Account", "{accountnumber}", nameof(Balance))] Projection prjBankAccountBalance,
+              [Projection("Bank", "Account", "{accountnumber}", nameof(OverdraftLimit))] Projection prjBankAccountOverdraft)
+        {
+            if (!await bankAccountEvents.Exists())
+            {
+                return req.CreateResponse(System.Net.HttpStatusCode.Forbidden, $"Account {accountnumber} does not exist");
+            }
+            else
+            {
+                // get the request body...
+                MoneyWithdrawnData  data = await req.Content.ReadAsAsync<MoneyWithdrawnData>();
+
+                // get the current account balance
+                Balance projectedBalance = await prjBankAccountBalance.Process<Balance>();
+                if (null != projectedBalance)
+                {
+                    OverdraftLimit projectedOverdraft = await prjBankAccountOverdraft.Process<OverdraftLimit>();
+
+                    decimal overdraftSet = 0.00M;
+                    if (null != projectedOverdraft )
+                    {
+                        if (projectedOverdraft.CurrentSequenceNumber != projectedBalance.CurrentSequenceNumber   )
+                        {
+                            // The two projectsions are out of synch.  In a real business case we would retry them 
+                            // n times to try and get a match but here we will just throw a consistency error
+                            return req.CreateResponse(System.Net.HttpStatusCode.Forbidden, 
+                                $"Unable to get a matching state for the current balance and overdraft for account {accountnumber}");
+                        }
+                        else
+                        {
+                            overdraftSet = projectedOverdraft.CurrentOverdraftLimit; 
+                        }
+                    }
+
+                    if ((projectedBalance.CurrentBalance + overdraftSet) >= data.AmountWithdrawn)
+                    {
+                        // attempt the withdrawal
+                        DateTime dateWithdrawn = DateTime.UtcNow;
+                        Account.Events.MoneyWithdrawn evWithdrawn = new Account.Events.MoneyWithdrawn()
+                        {
+                            LoggedWithdrawalDate = dateWithdrawn,
+                            AmountWithdrawn = data.AmountWithdrawn ,
+                            Commentary = data.Commentary 
+                        };
+                        try
+                        {
+                            await bankAccountEvents.AppendEvent(evWithdrawn, projectedBalance.CurrentSequenceNumber);
+                        }
+                        catch (EventSourcingOnAzureFunctions.Common.EventSourcing.Exceptions.EventStreamWriteException exWrite  )
+                        {
+                            return req.CreateResponse(System.Net.HttpStatusCode.Forbidden, 
+                                $"Failed to write withdrawal event {exWrite.Message}");
+                        }
+                        return req.CreateResponse(System.Net.HttpStatusCode.OK, 
+                            $"{data.AmountWithdrawn } withdrawn from account {accountnumber} (New balance: {projectedBalance.CurrentBalance - data.AmountWithdrawn}, overdraft: {overdraftSet} )");
+                    }
+                    else
+                    {
+                        return req.CreateResponse(System.Net.HttpStatusCode.Forbidden, 
+                            $"Account {accountnumber} does not have sufficent funds for the withdrawal of {data.AmountWithdrawn} (Current balance: {projectedBalance.CurrentBalance}, overdraft: {overdraftSet} )");
+                    }
+                }
+                else
+                {
+                    return req.CreateResponse(System.Net.HttpStatusCode.Forbidden, 
+                         $"Unable to get current balance for account {accountnumber}");
+                }
+            }
+        }
+```
