@@ -347,3 +347,59 @@ Because the overdraft limit can be changed over time we need a new projection wh
 
 A new command is added to the system which sets the overdraft limits.  The constraints for this command are that the account must already exists and that the existing balance must not be below any new overdraft limit set - i.e. you cannot reduce the overdraft facility if the account if overdrawn by more than the new facility.
 _(This is to illustrate a consistency issue and may not be a real world business rule)_
+
+```csharp
+        /// <summary>
+        /// Set a new overdraft limit for the account
+        /// </summary>
+        [FunctionName("SetOverdraftLimit")]
+        public static async Task<HttpResponseMessage> SetOverdraftLimitRun(
+          [HttpTrigger(AuthorizationLevel.Function, "POST", Route = @"SetOverdraftLimit/{accountnumber}")]HttpRequestMessage req,
+          string accountnumber,
+          [EventStream("Bank", "Account", "{accountnumber}")]  EventStream bankAccountEvents,
+          [Projection("Bank", "Account", "{accountnumber}", nameof(Balance))] Projection prjBankAccountBalance)
+        {
+            if (!await bankAccountEvents.Exists())
+            {
+                // You cannot set an overdraft if the account does not exist
+                return req.CreateResponse(System.Net.HttpStatusCode.Forbidden, $"Account {accountnumber} does not exist");
+            }
+            else
+            {
+                // get the request body...
+                OverdraftSetData data = await req.Content.ReadAsAsync<OverdraftSetData>();
+
+                // get the current account balance
+                Balance projectedBalance = await prjBankAccountBalance.Process<Balance>();
+                if (null != projectedBalance)
+                {
+                    if (projectedBalance.CurrentBalance >= (0 - data.NewOverdraftLimit) )
+                    {
+                        // attempt to set the new overdraft limit
+                        Account.Events.OverdraftLimitSet evOverdraftSet = new Account.Events.OverdraftLimitSet()
+                        {
+                            OverdraftLimit = data.NewOverdraftLimit ,
+                            Commentary = data.Commentary
+                        };
+                        try
+                        {
+                            await bankAccountEvents.AppendEvent(evOverdraftSet, projectedBalance.CurrentSequenceNumber);
+                        }
+                        catch (EventSourcingOnAzureFunctions.Common.EventSourcing.Exceptions.EventStreamWriteException exWrite)
+                        {
+                            return req.CreateResponse(System.Net.HttpStatusCode.Forbidden, $"Failed to write overdraft limit event {exWrite.Message}");
+                        }
+                        return req.CreateResponse(System.Net.HttpStatusCode.OK, $"{data.NewOverdraftLimit } set as the new overdraft limit for account {accountnumber} ");
+                    }
+                    else
+                    {
+                        return req.CreateResponse(System.Net.HttpStatusCode.Forbidden, $"Account {accountnumber} has an outstanding balance greater than the new limit {data.NewOverdraftLimit} (Current balance: {projectedBalance.CurrentBalance} )");
+                    }
+                }
+                else
+                {
+                    return req.CreateResponse(System.Net.HttpStatusCode.Forbidden, $"Unable to get current balance for account {accountnumber}");
+                }
+            }
+        }
+```
