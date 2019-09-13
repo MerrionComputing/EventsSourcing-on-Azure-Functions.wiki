@@ -14,3 +14,11 @@ Events cannot be deleted nor can their content be modified - if you need to "und
 
 Events are appended to the specific blob for the entity to which the event pertains, serialised as JSON.
 The business data of the event is wrapped in an event context that adds the event type name, sequence number and other context properties.
+
+##Table (NoSQL)
+
+In the Azure Table implementation the domain is used to navigate to the storage account that holds the table, the entity type is used to get the table name and the entity instance identifier is used as the partition key field for each row of the table. The second part of the key - the row key field - is the event sequence number (0 padded) and the event details are held in the non key fields of the record.
+
+There are special fields (e.g. EventType ) for the [[event context]] information.
+
+The record with a row key of 0000000000 is the information record that holds the current sequence number and context information for the whole event stream for the instance unique identifier. Access to this record enforces concurrency checking.
