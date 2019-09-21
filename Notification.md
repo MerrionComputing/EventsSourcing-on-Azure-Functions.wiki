@@ -21,5 +21,5 @@ Notifications are sent via [Azure Event Grid](https://docs.microsoft.com/en-us/a
 The following application settings control if / how notifications are sent out from the event sourcing back end:
 * *RaiseEntityCreationNotification* - set to "true" to send out notifications when a new [event stream] is created
 * *RaiseEventNotification* - set to "true" to send out a notification when an event is appended to the [event stream]
-* *EventGridTopicEndpoint" - The event grid endpoint to which the notifications will be sent
+* *EventGridTopicEndpoint* - The event grid endpoint to which the notifications will be sent
 * *EventGridKeyValue* - The SAS token to use to authenticate to that event grid topic end point
