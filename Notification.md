@@ -14,7 +14,55 @@ For an event being appended to the event stream of an existing entity also needs
 
 ## Technology
 
-Notifications are sent via [Azure Event Grid](https://docs.microsoft.com/en-us/azure/event-grid/)
+Notifications are sent via [Azure Event Grid](https://docs.microsoft.com/en-us/azure/event-grid/).
+
+When a new entity (or [event stream]) is created a message like the following will be sent:
+
+```
+[
+  {
+    "id": "170259dc-aa00-47c1-855e-0052e35db99d",
+    "subject": "eventsourcing/Domain Test/Entity Type Test Two/Instance 1234",
+    "data": {
+      "notificationId": "2176282c2eab4982a22db5bfa2dc71ba",
+      "domainName": "Domain Test",
+      "entityTypeName": "Entity Type Test Two",
+      "instanceKey": "Instance 1234",
+      "commentary": ""
+    },
+    "eventType": "eventsourcing.NewEntity",
+    "eventTime": "2019-09-22T20:02:19.4710404Z",
+    "dataVersion": "1.0",
+    "metadataVersion": "1",
+    "topic": "/subscriptions/nnnnnnnn-nnnn-nnnn-nnnn-nnnnnnnnnnnn/resourceGroups/CQRS/providers/Microsoft.EventGrid/topics/eventstream-notifications"
+  }
+]
+``` 
+
+Whenever a new event is appended to an existing entity ([event stream]) a message like the following will be sent:-
+
+```
+[
+  {
+    "id": "2cedc82c-521d-45d3-a749-c552955bbdb5",
+    "subject": "eventsourcing/Domain Test/Entity Type Test Two/Instance 1234/Event Happened",
+    "data": {
+      "notificationId": "df302daa8d1947859766bf71026fd8da",
+      "domainName": "Domain Test",
+      "entityTypeName": "Entity Type Test Two",
+      "instanceKey": "Instance 1234",
+      "commentary": "",
+      "eventType": "Event Happened",
+      "sequenceNumber": 2023
+    },
+    "eventType": "eventsourcing.EventAppended",
+    "eventTime": "2019-09-22T20:02:19.6236918Z",
+    "dataVersion": "1.0",
+    "metadataVersion": "1",
+    "topic": "/subscriptions/nnnnnnnn-nnnn-nnnn-nnnn-nnnnnnnnnnnn/resourceGroups/CQRS/providers/Microsoft.EventGrid/topics/eventstream-notifications"
+  }
+]
+```
 
 ## Configuration
 
