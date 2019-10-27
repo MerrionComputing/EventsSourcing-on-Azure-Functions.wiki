@@ -6,7 +6,7 @@ In this system there are two types of thing that we can raise notifications abou
 
 ## Background
 
-A notification only says "this happened" and doesn't say what should be done with the thing that has happened.  For that reason I am not passing state information in the notification - it may be that you need state to be passed in the notification in which case i would recommend taking and extending this library.
+A notification only says "this happened" and doesn't say what should be done with the thing that has happened.  For that reason I am not passing state information in the notification.
 
 A notification needs to indicate what it happened to.  In this library that is done by the combination of [[Domain]], [[Entity Type]] and [[Entity Instance Identifier]].
 
