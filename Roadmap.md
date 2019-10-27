@@ -11,6 +11,8 @@ The first version of the product is a library that uses Azure AppendBlob to impl
 
 Additional provider for persisting the event stream to Azure tables, with the selection of persistence type and connection string by environment strings for configuration from the Azure portal.
 
+It also sends out [[notification]] messages when a new event stream is created or when a new event is appended to an existing event stream via **Azure Event Grid**.
+
 ## Future plans
 
 This could be expanded to allow for a trigger binding such that an event written to an event stream can send a notification which can trigger off a new azure function (or many such) - thus allowing these to be used as the basis for an event driven architecture.
