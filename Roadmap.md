@@ -17,4 +17,4 @@ This could be expanded to allow for a trigger binding such that an event written
 
 This trigger should be an Azure binding, and should allow for filtering by event type and/or instance identifier.
 
-(_Feel free to add any desires here too_)
+(_Feel free to add any desires by writing them up as a new issue_)
