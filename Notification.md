@@ -16,7 +16,7 @@ For an event being appended to the event stream of an existing entity also needs
 
 Notifications are sent via [Azure Event Grid](https://docs.microsoft.com/en-us/azure/event-grid/).
 
-When a new entity (or [event stream]) is created a message like the following will be sent:
+When a new entity (or [[event stream]]) is created a message like the following will be sent:
 
 ```
 [
@@ -39,7 +39,7 @@ When a new entity (or [event stream]) is created a message like the following wi
 ]
 ``` 
 
-Whenever a new event is appended to an existing entity ([event stream]) a message like the following will be sent:-
+Whenever a new event is appended to an existing entity ([[event stream]]) a message like the following will be sent:-
 
 ```
 [
