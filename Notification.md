@@ -45,7 +45,7 @@ Whenever a new event is appended to an existing entity ([event stream]) a messag
 [
   {
     "id": "2cedc82c-521d-45d3-a749-c552955bbdb5",
-    "subject": "eventsourcing/Domain Test/Entity Type Test Two/Instance 1234/Event Happened",
+    "subject": "eventsourcing/Domain Test/Entity Type Test Two/Event Happened/Instance 1234",
     "data": {
       "notificationId": "df302daa8d1947859766bf71026fd8da",
       "domainName": "Domain Test",
@@ -63,6 +63,8 @@ Whenever a new event is appended to an existing entity ([event stream]) a messag
   }
 ]
 ```
+
+The *subject* part is useful to allow event grid filtering so that subscribers can be notified only for specific new entities of a particular type or for specific event types being appended to the [event stream], rather than having to subscribe to all notifications and have the filtering performed internally.
 
 ## Configuration
 
