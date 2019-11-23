@@ -544,76 +544,113 @@ In order to accrue interest we need to have the account balance at the point in 
 We get the balance as it was at midnight even though the process itself runs after midnight - this is a business requirement which also ensures that we are not at risk of any concurrency issues.
 
 ```csharp
-        /// <summary>
-        /// Calculate the accrued interest and post it to the account
-        /// </summary>
-        [FunctionName("AccrueInterest")]
-        public static async Task<HttpResponseMessage> AccrueInterestRun(
-          [HttpTrigger(AuthorizationLevel.Function, "POST", Route = @"AccrueInterest/{accountnumber}")]HttpRequestMessage req,
-          string accountnumber,
-          [EventStream("Bank", "Account", "{accountnumber}")]  EventStream bankAccountEvents,
-          [Projection("Bank", "Account", "{accountnumber}", nameof(Balance))] Projection prjBankAccountBalance)
-        {
-            // Set the start time for how long it took to process the message
-            DateTime startTime = DateTime.UtcNow;
+  /// <summary>
+  /// Calculate the accrued interest and post it to the account
+  /// </summary>
+  [FunctionName("AccrueInterest")]
+  public static async Task<HttpResponseMessage> AccrueInterestRun(
+    [HttpTrigger(AuthorizationLevel.Function, "POST", Route = @"AccrueInterest/{accountnumber}")]HttpRequestMessage req,
+    string accountnumber,
+    [EventStream("Bank", "Account", "{accountnumber}")]  EventStream bankAccountEvents,
+    [Projection("Bank", "Account", "{accountnumber}", nameof(Balance))] Projection prjBankAccountBalance)
+     {
+         // Set the start time for how long it took to process the message
+         DateTime startTime = DateTime.UtcNow;
 
-            if (!await bankAccountEvents.Exists())
+         if (!await bankAccountEvents.Exists())
+         {
+             // You cannot set an overdraft if the account does not exist
+             return req.CreateResponse<ProjectionFunctionResponse>(System.Net.HttpStatusCode.Forbidden,
+                 ProjectionFunctionResponse.CreateResponse(startTime,
+                 true,
+                 $"Account {accountnumber} does not exist",
+                 0));
+         }
+
+         // get the request body...
+         InterestAccrualData data = await req.Content.ReadAsAsync<InterestAccrualData>();
+
+         // Get the current account balance, as at midnight
+         Balance projectedBalance = await prjBankAccountBalance.Process<Balance>(DateTime.Today);
+         if (null != projectedBalance)
+         {
+             Account.Events.InterestAccrued evAccrued = new Account.Events.InterestAccrued()
             {
-                // You cannot set an overdraft if the account does not exist
-                return req.CreateResponse<ProjectionFunctionResponse>(System.Net.HttpStatusCode.Forbidden,
-                    ProjectionFunctionResponse.CreateResponse(startTime,
-                    true,
-                    $"Account {accountnumber} does not exist",
-                    0));
-            }
+                 Commentary = data.Commentary,
+                 AccrualEffectiveDate = DateTime.Today  // set the accrual to midnight today  
+             };
 
-            // get the request body...
-            InterestAccrualData data = await req.Content.ReadAsAsync<InterestAccrualData>();
+             if (projectedBalance.CurrentBalance >= 0)
+             {
+                 // Using the credit rate
+                 evAccrued.AmountAccrued = data.CreditInterestRate * projectedBalance.CurrentBalance;
+             }
+             else
+             {
+                 // Use the debit rate
+                 evAccrued.AmountAccrued = data.DebitInterestRate * projectedBalance.CurrentBalance;
+             }
 
-            // Get the current account balance, as at midnight
-            Balance projectedBalance = await prjBankAccountBalance.Process<Balance>(DateTime.Today);
-            if (null != projectedBalance)
-            {
-                Account.Events.InterestAccrued evAccrued = new Account.Events.InterestAccrued()
-                {
-                    Commentary = data.Commentary,
-                    AccrualEffectiveDate = DateTime.Today  // set the accrual to midnight today  
-                };
+            await bankAccountEvents.AppendEvent(evAccrued);
 
-                if (projectedBalance.CurrentBalance >= 0)
-                {
-                    // Using the credit rate
-                    evAccrued.AmountAccrued = data.CreditInterestRate * projectedBalance.CurrentBalance;
-                }
-                else
-                {
-                    // Use the debit rate
-                    evAccrued.AmountAccrued = data.DebitInterestRate * projectedBalance.CurrentBalance;
-                }
-
-                await bankAccountEvents.AppendEvent(evAccrued);
-
-                return req.CreateResponse<ProjectionFunctionResponse>(System.Net.HttpStatusCode.OK,
-                    ProjectionFunctionResponse.CreateResponse(startTime,
-                    false,
-                    $"Interest accrued for account {accountnumber} is {evAccrued.AmountAccrued}",
-                    projectedBalance.CurrentSequenceNumber),
-                    FunctionResponse.MEDIA_TYPE);
-            }
-            else
-            {
-                return req.CreateResponse<ProjectionFunctionResponse>(System.Net.HttpStatusCode.Forbidden,
-                        ProjectionFunctionResponse.CreateResponse(startTime,
-                        true,
-                        $"Unable to get current balance for account {accountnumber} for interest accrual",
-                        0),
-                        FunctionResponse.MEDIA_TYPE
-                        );
-            }
-
+            return req.CreateResponse<ProjectionFunctionResponse>(System.Net.HttpStatusCode.OK,
+                 ProjectionFunctionResponse.CreateResponse(startTime,
+                 false,
+                 $"Interest accrued for account {accountnumber} is {evAccrued.AmountAccrued}",
+                 projectedBalance.CurrentSequenceNumber),
+                 FunctionResponse.MEDIA_TYPE);
         }
+        else
+        {
+             return req.CreateResponse<ProjectionFunctionResponse>(System.Net.HttpStatusCode.Forbidden,
+                     ProjectionFunctionResponse.CreateResponse(startTime,
+                     true,
+                     $"Unable to get current balance for account {accountnumber} for interest accrual",
+                     0),
+                     FunctionResponse.MEDIA_TYPE
+                     );
+        }
+
+    }
 ```
 
 This will append an interest accrued event to the [[event stream]] of the account. However we do not want to post an interest accrual for any account if it has already had an interest accrual for today.  To find that out we would need to use a [[classification]] of "has had interest accrued today".
 
+```csharp
+/// <summary>
+/// A classification of a bank account to state whether that account has had interest 
+/// accrued today
+/// </summary>
+ public class InterestAccruedToday
+    : ClassificationBase,
+     IClassifyEventType<InterestAccrued>
+{
+     public ClassificationResponse.ClassificationResults ClassifyEventInstance(InterestAccrued eventInstance)
+     {
+         // if it happened today set it to true
+         if (eventInstance.AccrualEffectiveDate.Date == DateTime.Today  )
+         {
+             return ClassificationResponse.ClassificationResults.Include;
+         }
+         return ClassificationResponse.ClassificationResults.Unchanged;
+     }
+}
+```
+
+And then we need to modify the function we call to accrue the interest thus:
+
+```csharp
+      ClassificationResponse isAccrued = await clsAccruedToday.Classify< InterestAccruedToday>();
+      if (isAccrued.Result == ClassificationResponse.ClassificationResults.Include )
+      {
+          // The accrual for today has been performed for this account
+          return req.CreateResponse<ProjectionFunctionResponse>(System.Net.HttpStatusCode.Forbidden,
+                  ProjectionFunctionResponse.CreateResponse(startTime,
+                  true,
+                  $"Interest accrual already done on account {accountnumber} today",
+                  isAccrued.AsOfSequence  ),
+                  FunctionResponse.MEDIA_TYPE
+                  );
+      }
+```
 
