@@ -654,3 +654,20 @@ And then we need to modify the function we call to accrue the interest thus:
       }
 ```
 
+Also because we are using this new [[classification]] we need to introduce concurrency protection in a **try** - **catch** block:
+
+```csharp
+      try
+       { 
+         await bankAccountEvents.AppendEvent(evAccrued, isAccrued.AsOfSequence);
+       }
+      catch (EventSourcingOnAzureFunctions.Common.EventSourcing.Exceptions.EventStreamWriteException exWrite)
+      {
+          return req.CreateResponse<ProjectionFunctionResponse>(System.Net.HttpStatusCode.Forbidden,
+              ProjectionFunctionResponse.CreateResponse(startTime,
+              true,
+              $"Failed to write interest accrual event {exWrite.Message}",
+              projectedBalance.CurrentSequenceNumber),
+              FunctionResponse.MEDIA_TYPE);
+      }
+```
