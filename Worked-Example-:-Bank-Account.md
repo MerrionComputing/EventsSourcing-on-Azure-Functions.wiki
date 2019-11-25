@@ -4,7 +4,7 @@ To illustrate the main capabilities of event sourcing backed entities we have th
 
 ## Design
 
-There are four events in our example system:
+There are four events in the initial _minimum viable product_ of our example system:
 * **Account Opened** occurs when a new account is created 
 * **Beneficiary Set** occurs when the person who owns the account for legal purposes is set
 * **Money deposited** occurs when money is paid into the account
