@@ -38,7 +38,7 @@ namespace RetailBank.AzureFunctionApp
 
 ### Connecting to the underlying Azure storage accounts
 
-The event streams are stored in blob storage in the Azure storage account(s) specified for them in your application configuration's `ConnectionStrings` properties.  These can be set through the `settings.config` file or via the Azure portal.
+The event streams are stored in blob storage in the Azure storage account(s) specified for them in your application configuration's `ConnectionStrings` properties.  These [[application settings]] can be set through the `settings.config` file or via the Azure portal.
 
 The connection strings are named [Domain].[EntityType].StorageConnectionString - so, for example, the **account** entities for a **bank** domain would use whatever storage is specified by the connection string **Bank.Account.StorageConnectionString**
 
