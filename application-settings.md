@@ -12,4 +12,32 @@ By convention these are named by the domain but you can choose whatever name you
 
 ## Notification settings
 
+### RaiseEntityCreationNotification
+
+If set to 'true' then when a new entity ([[event stream]]) is created then a [[notification]] will be sent via Event Grid
+
+### RaiseEventNotification
+
+If set to 'true' then whenever a new [event]([[events]]) is appended to an existing event stream then a [[notification]] will be sent via Event Grid
+
+### EventGridHubName
+
+This contains the name of the event grid hub to which notification messages will be sent.  
+
+### EventGridTopicEndpoint
+
+This is set to the URL of the endpoint of the above named b=hub to which notification messages are posted.
+
+### EventGridKeyValue
+
+This is the access key used to authorise the application to post notification messages to the event hub.
+
+### EventGridPublishRetryCount
+
+This is the number of times to retry sending an event grid notification if it fails.
+
+### EventGridPublishRetryInterval
+
+This is the timespan to wait before retrying a failed notification.  This is in the format **hh:mm:ss** (i.e. one  minute retry interval would be '00:01:00')
+
 
