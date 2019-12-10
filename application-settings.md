@@ -10,6 +10,14 @@ By convention these are named by the domain but you can choose whatever name you
 
 ## Entity storage mapping
 
+For each entity type you need a mapping that specifies the **implementation** to use to store the event stream and the name of the **connection string** to use to access the storage into which the [[event stream]] is written.
+
+The naming convention for this is **[[Domain]].[[Entity Type]]** - for example in the [[Worked Example : Bank Account]], the name of the setting to store the bank accounts in is `Bank.Account`.
+
+The value of the setting is the implementation type (**Table** or **AppendBlob**) followed by a semi colon separator followed by the connection string name used to find the connection string to save events with.
+
+So to store events in a table in the storage account with the connection string named RetailBank the value would be `Table;RetailBank`.
+
 ## Notification settings
 
 ### RaiseEntityCreationNotification
