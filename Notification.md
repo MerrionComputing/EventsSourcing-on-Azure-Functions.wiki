@@ -6,7 +6,7 @@ In this system there are two types of thing that we can raise notifications abou
 
 ## Background
 
-A notification only says "this happened" and doesn't say what should be done with the thing that has happened.  For that reason I am not passing state information in the notification.
+A notification only says "this happened" and doesn't say what should be done with the thing that has happened.  (For that reason I am not passing state information in the notification.)
 
 A notification needs to indicate what it happened to.  In this library that is done by the combination of [[Domain]], [[Entity Type]] and [[Entity Instance Identifier]].
 
@@ -30,7 +30,7 @@ When a new entity (or [[event stream]]) is created a message like the following 
       "instanceKey": "Instance 1234",
       "commentary": ""
     },
-    "eventType": "eventsourcing.NewEntity",
+    "eventType": "Domain Test.Entity Type Test Two.NewEntity",
     "eventTime": "2019-09-22T20:02:19.4710404Z",
     "dataVersion": "1.0",
     "metadataVersion": "1",
@@ -55,7 +55,7 @@ Whenever a new event is appended to an existing entity ([[event stream]]) a mess
       "eventType": "Event Happened",
       "sequenceNumber": 2023
     },
-    "eventType": "eventsourcing.EventAppended",
+    "eventType": "Domain Test.Entity Type Test Two.Event Happened",
     "eventTime": "2019-09-22T20:02:19.6236918Z",
     "dataVersion": "1.0",
     "metadataVersion": "1",
@@ -65,6 +65,8 @@ Whenever a new event is appended to an existing entity ([[event stream]]) a mess
 ```
 
 The *subject* part is useful to allow event grid filtering so that subscribers can be notified only for specific new entities of a particular type or for specific event types being appended to the [event stream], rather than having to subscribe to all notifications and have the filtering performed internally.
+
+As [Azure Event Grid](https://docs.microsoft.com/en-us/azure/event-grid/) works on the promise of **at least once delivery** any recipient that needs uniqueness will need to track the message unique id.
 
 ## Configuration
 
