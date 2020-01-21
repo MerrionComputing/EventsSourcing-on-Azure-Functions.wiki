@@ -45,17 +45,29 @@ Whenever a new event is appended to an existing entity ([[event stream]]) a mess
 [
   {
     "id": "2cedc82c-521d-45d3-a749-c552955bbdb5",
-    "subject": "eventsourcing/Domain Test/Entity Type Test Two/Event Happened/Instance 1234",
-    "data": {
-      "notificationId": "df302daa8d1947859766bf71026fd8da",
-      "domainName": "Domain Test",
-      "entityTypeName": "Entity Type Test Two",
-      "instanceKey": "Instance 1234",
-      "commentary": "",
-      "eventType": "Event Happened",
-      "sequenceNumber": 2023
-    },
-    "eventType": "Domain Test.Entity Type Test Two.Event Happened",
+    "subject": "eventsourcing/Bank/Account/Money Withdrawn/A-001-123456-A",
+    "data": { 
+              "notificationId": "6eb417e5d301402a96d212db3601caa5", 
+              "domainName": "Bank", 
+              "entityTypeName": "Account", 
+              "instanceKey": "A-001-123456-A", 
+              "commentary": null, 
+              "eventType": "Money Withdrawn", 
+              "sequenceNumber": 1320, 
+              "eventPayload": { 
+                  "AmountWithdrawn": 100.0, 
+                  "LoggedWithdrawalDate": "2020-01-21T20:33:47.2646028Z", 
+                  "Commentary": "Added context to the event grid event details", 
+                  "Target": null, "TransactionCorrelationIdentifier": null }, 
+             "context": { 
+                 "Who": null, 
+                 "Source": "WithdrawMoney", 
+                 "Commentary": null, 
+                 "CorrelationIdentifier": null, 
+                 "CausationIdentifier": "e9d72eda-0ebc-4c66-8fce-27a867f6f2fe", 
+                 "SchemaName": null } 
+          }
+    "eventType": "Bank.Account.Money Withdrawn",
     "eventTime": "2019-09-22T20:02:19.6236918Z",
     "dataVersion": "1.0",
     "metadataVersion": "1",
@@ -65,6 +77,8 @@ Whenever a new event is appended to an existing entity ([[event stream]]) a mess
 ```
 
 The *subject* part is useful to allow event grid filtering so that subscribers can be notified only for specific new entities of a particular type or for specific event types being appended to the [event stream], rather than having to subscribe to all notifications and have the filtering performed internally.
+
+In addition to the event payload data itself the notification message contains the **context** under which the event was written.
 
 As [Azure Event Grid](https://docs.microsoft.com/en-us/azure/event-grid/) works on the promise of **at least once delivery** any recipient that needs uniqueness will need to track the message unique id.
 
