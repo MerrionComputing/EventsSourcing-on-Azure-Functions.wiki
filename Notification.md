@@ -91,8 +91,34 @@ Whenever a new event is appended to an existing entity ([[event stream]]) a mess
 Whenever a [[projection]] is executed to get state data for an entity from its [[event stream]] a notification is dispatched with that current state information.
 
 ```
-
+[
+  {
+    "id": "2cedc82c-521d-45d3-a749-c552955bbdb5",
+    "subject": "eventsourcing/Bank/Account/Balance/D-001-223456-B",
+    "data": {
+         "notificationId": "89488686a96148ff9c45b1e3f53aa6fd", 
+         "domainName": "Bank", 
+         "entityTypeName": "Account", 
+         "instanceKey": "D-001-223456-B", 
+         "projectionTypeName": "Balance", 
+         "sequenceNumber": 61, 
+         "asOfDate": "2020-01-27T00:00:00", 
+         "commentary": "", 
+         "value": { 
+              "CurrentBalance": 106.33, 
+              "CurrentSequenceNumber": 61
+               } 
+      }
+    "eventType": "Bank.Account.Balance",
+    "eventTime": "2020-01-30T20:02:19.6236918Z",
+    "dataVersion": "1.0",
+    "metadataVersion": "1",
+    "topic": "/subscriptions/nnnnnnnn-nnnn-nnnn-nnnn-nnnnnnnnnnnn/resourceGroups/CQRS/providers/Microsoft.EventGrid/topics/eventstream-notifications"
+  }
+]
 ```
+
+In addition to the state (or value) returned by the projection this notification also returns the sequence number of the last event from the [[event stream]] read by the projection to get that state and also (if applicable) the *as of* date and time the projection was run up to.  
 
 ## Configuration
 
