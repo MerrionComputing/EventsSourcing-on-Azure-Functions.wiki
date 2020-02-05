@@ -16,6 +16,14 @@ For an event being appended to the event stream of an existing entity also needs
 
 Notifications are sent via [Azure Event Grid](https://docs.microsoft.com/en-us/azure/event-grid/).
 
+The *subject* part is useful to allow event grid filtering so that subscribers can be notified only for specific new entities of a particular type or for specific event types being appended to the [event stream], rather than having to subscribe to all notifications and have the filtering performed internally.
+
+As [Azure Event Grid](https://docs.microsoft.com/en-us/azure/event-grid/) works on the promise of **at least once delivery** any recipient that needs uniqueness will need to track the message unique id.
+
+In addition to the event payload data itself the notification message contains the **context** under which the event was written.
+
+### New entity notification
+
 When a new entity (or [[event stream]]) is created a message like the following will be sent:
 
 ```
@@ -38,6 +46,8 @@ When a new entity (or [[event stream]]) is created a message like the following 
   }
 ]
 ``` 
+
+### Event added notification
 
 Whenever a new event is appended to an existing entity ([[event stream]]) a message like the following will be sent:-
 
@@ -76,16 +86,19 @@ Whenever a new event is appended to an existing entity ([[event stream]]) a mess
 ]
 ```
 
-The *subject* part is useful to allow event grid filtering so that subscribers can be notified only for specific new entities of a particular type or for specific event types being appended to the [event stream], rather than having to subscribe to all notifications and have the filtering performed internally.
+### Projection completed notification
 
-In addition to the event payload data itself the notification message contains the **context** under which the event was written.
+Whenever a [[projection]] is executed to get state data for an entity from its [[event stream]] a notification is dispatched with that current state information.
 
-As [Azure Event Grid](https://docs.microsoft.com/en-us/azure/event-grid/) works on the promise of **at least once delivery** any recipient that needs uniqueness will need to track the message unique id.
+```
+
+```
 
 ## Configuration
 
 The following application settings control if / how notifications are sent out from the event sourcing back end:
-* *RaiseEntityCreationNotification* - set to "true" to send out notifications when a new [event stream] is created
-* *RaiseEventNotification* - set to "true" to send out a notification when an event is appended to the [event stream]
+* *RaiseEntityCreationNotification* - set to "true" to send out notifications when a new [[event stream]] is created
+* *RaiseEventNotification* - set to "true" to send out a notification when an event is appended to the [[event stream]]
+* *RaiseProjectionCompletedNotification* - set to "true" to send out a notification when a [[projection]] is executed
 * *EventGridTopicEndpoint* - The event grid endpoint to which the notifications will be sent
 * *EventGridKeyValue* - The SAS token to use to authenticate to that event grid topic end point
