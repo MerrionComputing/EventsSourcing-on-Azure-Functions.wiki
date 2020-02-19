@@ -12,7 +12,7 @@ The events in the execution history of a command are:-
 * **Command Step Completed** - A named step in the command orchestration has completed.
 * **Completed** - The command orchestration is complete.
 
-In addition the command can have the following events relating to [[projection]] and [[classifier]] execution that have happened on behalf of that command :- 
+In addition the command can have the following events relating to [[projection]] and [[classification]] execution that have happened on behalf of that command :- 
 
 ## Projections
 
