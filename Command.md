@@ -13,6 +13,9 @@ The events in the execution history of a command are:-
 * **Completed** - The command orchestration is complete.
 
 In addition the command can have the following events relating to [[projection]] and [[classification]] execution that have happened on behalf of that command :- 
+* **Projection Requested** - The command requested a projection to be run
+* **Projection Value Returned** - The projection completed and results were made available to the command
+
 
 ## Projections
 
