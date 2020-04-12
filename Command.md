@@ -15,6 +15,8 @@ The events in the execution history of a command are:-
 In addition the command can have the following events relating to [[projection]] and [[classification]] execution that have happened on behalf of that command :- 
 * **Projection Requested** - The command requested a projection to be run
 * **Projection Value Returned** - The projection completed and results were made available to the command
+* **Classification Requested** - The command requested a classification of an entity
+* **Classification Result Returned** - The classifier was run over the requested entity [[event stream]]
 
 
 ## Projections
