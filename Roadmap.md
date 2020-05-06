@@ -15,6 +15,5 @@ It also sends out [[notification]] messages when a new event stream is created o
 
 ## Future plans
 
-This trigger should be an Azure binding, and should allow for filtering by event type and/or instance identifier.
 
 (_Feel free to add any desires by writing them up as a new issue_)
