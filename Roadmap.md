@@ -15,8 +15,6 @@ It also sends out [[notification]] messages when a new event stream is created o
 
 ## Future plans
 
-This could be expanded to allow for a trigger binding such that an event written to an event stream can send a notification which can trigger off a new azure function (or many such) - thus allowing these to be used as the basis for an event driven architecture.
-
 This trigger should be an Azure binding, and should allow for filtering by event type and/or instance identifier.
 
 (_Feel free to add any desires by writing them up as a new issue_)
