@@ -18,6 +18,14 @@ This combination can also be used to determine if a given entity already exists 
 
 ## Implementations
 
+### Table (NoSQL)
+
+In the Azure Table implementation the *domain* is used to navigate to the storage account that holds the table, the *entity type* is used to get the table name and the *entity instance identifier* is used as the partition key field for each row of the table.  The second part of the key - the *row key* field - is the event sequence number (0 padded) and the event details are held in the non key fields of the record.
+
+There are special fields (e.g. **EventType** ) for the event context information.
+
+The record with a *row key* of **0000000000** is the information record that holds the current sequence number and context information for the whole event stream for the instance unique identifier.  Access to this record enforces concurrency checking.
+
 ### AppendBlob
 
 In the AppendBlob based implementation, each event stream is contained in its own blob with the path and blob name made from the combination of the *domain*, the *entity type* and the *entity instance key*.
@@ -81,11 +89,4 @@ An example of that data in the blob would look something like:
 ]
 ```
 
-### Table (NoSQL)
-
-In the Azure Table implementation the *domain* is used to navigate to the storage account that holds the table, the *entity type* is used to get the table name and the *entity instance identifier* is used as the partition key field for each row of the table.  The second part of the key - the *row key* field - is the event sequence number (0 padded) and the event details are held in the non key fields of the record.
-
-There are special fields (e.g. **EventType** ) for the event context information.
-
-The record with a *row key* of **0000000000** is the information record that holds the current sequence number and context information for the whole event stream for the instance unique identifier.  Access to this record enforces concurrency checking.
 
