@@ -1,0 +1,1 @@
+The classification processor runs the specific classification class it was given over the event stream specified and returns a result indicating whether that unique [event stream] instance is "in" or "out" of the set defined by the classification rule.
