@@ -49,4 +49,5 @@ The following projection runs over an event stream for a bank account.  It proce
     }
 ```
 
-The projection (and which event stream) to use is determined by the [[projection attribute]] which is used to bind a parameter to that projection.
+The projection (and which event stream) to use is determined by the [[projection attribute]] which is used to bind a parameter to that projection.  Projections are run on demand so that the cost of getting the state is borne by whatever function is going to make sue of that state.
+
