@@ -120,6 +120,8 @@ Whenever a [[projection]] is executed to get state data for an entity from its [
 
 In addition to the state (or value) returned by the projection this notification also returns the sequence number of the last event from the [[event stream]] read by the projection to get that state and also (if applicable) the *as of* date and time the projection was run up to.  
 
+This can be used for passive update of downstream read-models (for example if another system takes the data of this system as its reference data) as well as logging and auditing functions.
+
 ## Configuration
 
 The following application settings control if / how notifications are sent out from the event sourcing back end:
