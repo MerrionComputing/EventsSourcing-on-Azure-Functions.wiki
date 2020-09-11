@@ -1,6 +1,6 @@
 When writing to an [[event stream]] there are three consistency enforcement options that can be set which will prevent an event being written if they are not met.
 
-## The entity must not already exists
+## The entity must not already exist
 
 To require this constraint, set the stream constraint parameter on the AppendEvent call to **EventStreamExistenceConstraint.MustBeNew**.
 
