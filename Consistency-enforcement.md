@@ -1,4 +1,4 @@
-When writing to an [event stream] there are three consistency enforcement options that can be set which will prevent an event being written if they are not met.
+When writing to an [[event stream]] there are three consistency enforcement options that can be set which will prevent an event being written if they are not met.
 
 ## The entity must not already exists
 
@@ -29,7 +29,7 @@ This is the opposite of the above and is useful if the command should not be the
 
 ## No new events have occurred since the given position
 
-There are some cases where you may have run a [projection] to get state data that you are then reliant on to decide if the command can go ahead or not.  You would therefore want the write to fail if any other events have been appended to the [event stream] since you got that projection.  This is done by passing in the expected last event number in the **expectedTopSequence** parameter:
+There are some cases where you may have run a [[projection]] to get state data that you are then reliant on to decide if the command can go ahead or not.  You would therefore want the write to fail if any other events have been appended to the [event stream] since you got that projection.  This is done by passing in the expected last event number in the **expectedTopSequence** parameter:
 
 ```csharp
                         try
@@ -48,4 +48,4 @@ There are some cases where you may have run a [projection] to get state data tha
                         }
 ```
 
-If an attempt is made to write an event which violates these then an [EventStreamWriteException] is thrown which can be trapped and the decision to retry or discard the command that was writing the event can be made.
+If an attempt is made to write an event which violates these then an [[EventStreamWriteException]] is thrown which can be trapped and the decision to retry or discard the command that was writing the event can be made.
