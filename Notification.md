@@ -86,6 +86,38 @@ Whenever a new event is appended to an existing entity ([[event stream]]) a mess
 ]
 ```
 
+
+### Entity deleted notification
+When an existing entity (or underlying [[event stream]]) is deleted.
+```
+[
+ {
+    "id": "69b6cbba-83e5-4bd8-9b36-c8deeb3c5526 ",
+    "subject": "eventsourcing/Bank/Account/AD-1912100958-NJ",
+    "data": { 
+             "notificationId": "69b6cbba83e54bd89b36c8deeb3c5526", 
+             "domainName": "Bank", 
+             "entityTypeName": "Account", 
+             "instanceKey": "AD-1912100958-NJ", 
+             "commentary": null, 
+              "context": { 
+                          "Who": null, 
+                          "Source": "DeleteAccount", 
+                          "Commentary": null, 
+                          "CorrelationIdentifier": null, 
+                          "CausationIdentifier": "459600fa-3040-425e-87be-701f3aa88bba", 
+                          "SchemaName": null 
+                          } 
+             }
+    "eventType": "Bank.Account.DeletedEntity",
+    "eventTime": "2019-09-22T20:02:19.6236918Z",
+    "dataVersion": "1.0",
+    "metadataVersion": "1",
+    "topic": "/subscriptions/nnnnnnnn-nnnn-nnnn-nnnn-nnnnnnnnnnnn/resourceGroups/CQRS/providers/Microsoft.EventGrid/topics/eventstream-notifications"
+ }
+]
+```
+
 ### Projection completed notification
 
 Whenever a [[projection]] is executed to get state data for an entity from its [[event stream]] a notification is dispatched with that current state information.
@@ -126,6 +158,7 @@ This can be used for passive update of downstream read-models (for example if an
 
 The following application settings control if / how notifications are sent out from the event sourcing back end:
 * *RaiseEntityCreationNotification* - set to "true" to send out notifications when a new [[event stream]] is created
+* *RaiseEntityDeletionNotification* - set to "true" to send out notifications when a new [[event stream]] is deleted
 * *RaiseEventNotification* - set to "true" to send out a notification when an event is appended to the [[event stream]]
 * *RaiseProjectionCompletedNotification* - set to "true" to send out a notification when a [[projection]] is executed
 * *EventGridTopicEndpoint* - The event grid endpoint to which the notifications will be sent
