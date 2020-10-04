@@ -1,17 +1,24 @@
 An event map is a configuration section which maps the human-readable (or business domain meaningful) event names to the underlying .NET class which implements that event.
 
 ```
-  "EventMaps": 
-    [
-      {
-        "EventName": "Mock Event One",
-        "EventImplementationClassName": "Mocking.MockEventOne"
-      },
-      {
-        "EventName": "Mock Event One Alternative Name",
-        "EventImplementationClassName": "Mocking.MockEventOne"
-      }
-    ]
+  "EventMaps": [
+    {
+      "EventName": "Designated Benificiary Set",
+      "EventImplementationClassName": "RetailBank.AzureFunctionApp.Account.Events.BeneficiarySet"
+    },
+    {
+      "EventName": "Money Deposited",
+      "EventImplementationClassName": "RetailBank.AzureFunctionApp.Account.Events.MoneyDeposited"
+    },
+    {
+      "EventName": "Money Withdrawn",
+      "EventImplementationClassName": "RetailBank.AzureFunctionApp.Account.Events.MoneyWithdrawn"
+    },
+    {
+      "EventName": "Account Opened",
+      "EventImplementationClassName": "RetailBank.AzureFunctionApp.Account.Events.AccountOpened"
+    }
+  ]
 ```
 
 ## EventName
