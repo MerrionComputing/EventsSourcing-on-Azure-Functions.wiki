@@ -1,6 +1,6 @@
 There are a number of configuration settings that affect how (and where) this library stores the data for its underlying event streams and also how events are identified for processing.
 
-These can be stored in the application settings or in a .config file.
+These can be stored in the application settings or in a .config file named appsettings.json, config.local.json, config.json or connectionstrings.json
 
 ## Connection strings
 
