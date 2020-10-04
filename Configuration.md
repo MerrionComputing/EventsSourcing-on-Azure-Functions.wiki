@@ -11,7 +11,7 @@ This is to allow you to switch environments (between dev, test, production for e
 
 ## Event mapping
 
-In the event storage the type of event is stored as an (ideally human readable) string.  This is mapped to the .NET class that implements that event either by using the [[eventname attribute]] in code or by building an event map in the configuration.
+In the event storage the type of event is stored as an (ideally human readable) string.  This is mapped to the .NET class that implements that event either by using the [[eventname attribute]] in code or by building an [[event map]] in the configuration.
 
 ## Projection mapping
 
