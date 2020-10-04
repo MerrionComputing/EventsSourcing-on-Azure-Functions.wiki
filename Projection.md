@@ -49,5 +49,6 @@ The following projection runs over an event stream for a bank account.  It proce
     }
 ```
 
-The projection (and which event stream) to use is determined by the [[projection attribute]] which is used to bind a parameter to that projection.  Projections are run on demand so that the cost of getting the state is borne by whatever function is going to make sue of that state.
+The projection (and which event stream) to use is determined by the [[projection attribute]] which is used to bind a parameter to that projection.  Projections are run on demand so that the cost of getting the state is borne by whatever function is going to make use of that state.
 
+When a projection completes it returns the state values it has derived and also an *AsOfSequenceNumber* that is the number of the highest event in the stream used to derive that state.  This means it is possible to save that projection state and pick up from that sequence number in a future projection run. 
