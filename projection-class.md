@@ -22,6 +22,16 @@ This runs the projection over the [events] in the given event stream and returns
 
 * **asOfDate** _(Optional)_ The date up until which to run the projection.  This allows you to return point-in-time values for the projection.  
 
+```csharp
+ public async Task<TProjection> Process<TProjection>(TProjection projectionToRun, Nullable<DateTime> asOfDate = null) where TProjection : IProjection
+```
+
+Runs the projection starting from the projection state passed in, over the given event stream and returns the resulting projection record.
+
+* **projectionToRun** The starting point of the state to continue applying the projection over.  
+
+* **asOfDate** _(Optional)_ The date up until which to run the projection.  This allows you to return point-in-time values for the projection. 
+
 ## Creating a projection to run
 
 The easiest way to create a new projection to run is to start by creating a class that inherits from the [[ProjectionBase class]].  You then add an implementation of the interface [[IHandleEventType |IHandleEventType interface]] for each type of event that the projection cares about.
