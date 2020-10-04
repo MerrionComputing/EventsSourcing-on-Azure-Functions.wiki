@@ -20,13 +20,13 @@ To get the state of an entity you need to create an instance of the [[projection
 
 This can be done using the [[projection binding attribute|projection attribute]] to have the specific projection class created by dependency injection when the azure function is instantiated.
 
-### Configuration
+### [[Configuration]]
 
 The connection string(s) to use to connect to the backing storage mechanism are read from the environment variables (and can therefore be set by the Azure portal for your functions application) or if not present there they can be read from your `.config` files.
 _(NB: If they are stored in config files be careful not to add these to any public source control)_
 
 As well as the connection strings, there are two aspects of the system configuration that can be changed without recompiling or redeploying the function app. that uses this event sourcing library: 
-[EventStreamSettings] are the settings that describe how the physical data underlying an event stream are stored and [EventMaps] which defines how event names (in business terms) are mapped to .NET classes.
+[[Event Stream Settings|configuration]] are the settings that describe how the physical data underlying an event stream are stored and [[Event Maps|event map]] which defines how event names (in business terms) are mapped to .NET classes.
 
 In the latter case this can also be set at compile time with the [[EventName|eventname attribute]] attribute.
 
@@ -48,10 +48,12 @@ An event stream is the sequential history of all the events that have occurred t
 A projection is a piece of code that runs over the event stream for an entity in order to derive some state information about that entity. 
 (More detail in [[this overview|Projection]])
 
+### Azure Table implementation
+
+In this implementation the domain and entity type specify the specific table that the event stream is stored in and the unique entity instance identifier is the partition key in that table.  Events are stored in that table with the sequence number (incremental and zero padded) stored in the row key.
+
 ### AppendBlob implementation
 
 In this implementation each entity gets its own event stream in a blob where the path and filename reflect the combination of domain, entity type and unique entity instance identifier.  Events are stored in JSON and appended to the end of the blob.
 
-### Azure Table implementation
 
-In this implementation the domain and entity type specify the specific table that the event stream is stored in and the unique entity instance identifier is the partition key in that table.  Events are stored in that table with the sequence number (incremental and zero padded) stored in the row key.
