@@ -23,7 +23,7 @@ The following classification runs over the event stream for a command to classif
  }
 ```
 
-In addition to returning the current classification of the entity (by reading its [[event stream]]) the [[classification processor]] also returns values to indicate if the entity was every considers "included" or "excluded" from the classification to allow for business decisions based on "**x** was ever in grouping **y**".
+In addition to returning the current classification of the entity (by reading its [[event stream]]) the [[classification processor]] also returns values to indicate if the entity was every considered "included" or "excluded" from the classification to allow for business decisions based on "**x** was ever in grouping **y**".
 
 A classification is run by a [[Classification Processor]] and you can specify the [[Event Stream]] and classifier to use by parameter binding with a [[Classification attribute]].
 
