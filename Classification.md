@@ -29,6 +29,22 @@ A classification is run by a [[Classification Processor]] and you can specify th
 
 A classification differs from an [[projection]] in that it can also accept parameters.  This can be used for functionality like "List all accounts where the balance is greater than $1000"
 
+## Classification name attribute
+A classification can be referred to by its class name or by using a **ClassificationName** attribute:
+
+```csharp
+    /// <summary>
+    /// A classification to denote that a query execution has completed
+    /// </summary>
+    [ClassificationName("Query Completed") ]
+    public class Completed: 
+        ClassificationBase,
+        IClassifyEventType<Completed>
+    {
+      // - - - 8< - - - - - - - - 
+
+```
+
 ## Get all instances
 
 In order to turn a classification into a group we need to get the complete list of all the [[Entity Instance Identifier]] of a particular [[Entity Type]] to run a classification over.
