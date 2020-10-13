@@ -1,6 +1,6 @@
 # Bank Account example
 
-To illustrate the main capabilities of event sourcing backed entities we have the following superficial example of a bank account management system.
+To illustrate the main capabilities of event sourcing backed entities we have the following superficial example of a bank account management system.  There is a Blazor front end [here](https://retailbank.z6.web.core.windows.net/) that you can test these functions with.
 
 ## Design
 
