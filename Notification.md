@@ -16,7 +16,9 @@ For an event being appended to the event stream of an existing entity also needs
 
 Notifications are sent via [Azure Event Grid](https://docs.microsoft.com/en-us/azure/event-grid/) or Azure Storage [Queues](https://docs.microsoft.com/en-us/azure/storage/queues/storage-queues-introduction).
 
-### Notifications by Event Grid
+## Notifications by Event Grid
+
+By default notifications are sent by Event Grid which allows them to be used as part of an event carried state transfer based microservices solution.
 
 The *subject* part is useful to allow event grid filtering so that subscribers can be notified only for specific new entities of a particular type or for specific event types being appended to the [event stream], rather than having to subscribe to all notifications and have the filtering performed internally.
 
@@ -156,9 +158,70 @@ In addition to the state (or value) returned by the projection this notification
 
 This can be used for passive update of downstream read-models (for example if another system takes the data of this system as its reference data) as well as logging and auditing functions.
 
-### Notifications by Storage Queue
+## Notifications by Storage Queue
 
+Because the size of each message in a storage queue is significantly less (currently 64Kb) the notifications sent to a storage queue do not include any state information and so are best used for reactive processing rather than as part of an event carried state transfer system.
 
+The message consists of a pipe separated string comprising a single letter which denotes what type of notification has occurred, the unique instance identifier it has occurred for, the notification class, sequence number and as-of date of the stream as at the time the notification was sent.
+
+```csharp
+        /// <summary>
+        /// Turn the properties passed in into a string to be sent via the queue
+        /// </summary>
+        /// <param name="targetEntity">
+        /// What the notification occured for
+        /// </param>
+        /// <param name="NotificationType">
+        /// The type of notification that occured 
+        /// </param>
+        /// <param name="asOfSequenceNumber">
+        /// The sequence number of the event stream for which this notification occured
+        /// </param>
+        /// <param name="asOfDate">
+        /// The as-of date of the event in the event stream for which this notification occured
+        /// </param>
+        /// <returns>
+        /// A notification message < 64kb long as pipe-separated values
+        /// </returns>
+        public static string MakeMessageString(IEventStreamIdentity targetEntity,
+            string NotificationType,
+            string NotificationClass,
+            int asOfSequenceNumber,
+            DateTime? asOfDate = null
+            )
+        {
+            if (asOfDate.HasValue)
+            {
+                return $"{NotificationType}|{NotificationClass}|{targetEntity.InstanceKey}|{asOfSequenceNumber}|{asOfDate}";
+            }
+            return $"{NotificationType}|{NotificationClass}|{targetEntity.InstanceKey}|{asOfSequenceNumber}";
+        }
+```
+
+### New entity notification
+* Notification type is **N**
+* Notification class is blank
+* As-of-date is null and the sequence number is zero
+
+### Event added notification
+* Notification type is **E**
+* Notification class the name of the event appended
+* As-of-date and the sequence number is the values for the [event stream] when the event was added
+
+### Entity deleted notification
+* Notification type is **D**
+* Notification class is blank
+* As-of-date is null and the sequence number is zero
+
+### Projection completed notification
+* Notification type is **P**
+* Notification class the name of the projection that was run
+* As-of-date and the sequence number is the values for the [event stream] when the projection completed
+
+### Classification completed notification
+* Notification type is **C**
+* Notification class the name of the classification that was run
+* As-of-date and the sequence number is the values for the [event stream] when the classification completed
 
 ## Configuration
 
