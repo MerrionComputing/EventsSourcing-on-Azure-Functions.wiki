@@ -14,7 +14,9 @@ For an event being appended to the event stream of an existing entity also needs
 
 ## Technology
 
-Notifications are sent via [Azure Event Grid](https://docs.microsoft.com/en-us/azure/event-grid/).
+Notifications are sent via [Azure Event Grid](https://docs.microsoft.com/en-us/azure/event-grid/) or Azure Storage [Queues](https://docs.microsoft.com/en-us/azure/storage/queues/storage-queues-introduction).
+
+### Notifications by Event Grid
 
 The *subject* part is useful to allow event grid filtering so that subscribers can be notified only for specific new entities of a particular type or for specific event types being appended to the [event stream], rather than having to subscribe to all notifications and have the filtering performed internally.
 
@@ -153,6 +155,10 @@ Whenever a [[projection]] is executed to get state data for an entity from its [
 In addition to the state (or value) returned by the projection this notification also returns the sequence number of the last event from the [[event stream]] read by the projection to get that state and also (if applicable) the *as of* date and time the projection was run up to.  
 
 This can be used for passive update of downstream read-models (for example if another system takes the data of this system as its reference data) as well as logging and auditing functions.
+
+### Notifications by Storage Queue
+
+
 
 ## Configuration
 
