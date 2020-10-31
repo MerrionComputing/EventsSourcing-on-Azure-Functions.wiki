@@ -10,6 +10,12 @@ The `EventStream` class allows you to append [[events]] onto a specific event st
          IWriteContext context = null)
 ```
 
+## Properties
+
+* **DomainName** (string) - The name of the domain in which the entity that this event stream is found
+* **EntityTypeName** (string) - The type of the entity for which this event stream is defined
+* **InstanceKey** (string) - The unique identifier of the instance of that entity 
+
 ## Methods
 
 ### AppendEvent
