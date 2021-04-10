@@ -2,6 +2,28 @@
 
 The Query class is part of the [[CQRS Support]] in this event sourcing library.  It allows for the creation of a special [[event stream]] backed entity which represents a query which is then used to implement and track the progress of that query.  
 
+You can instantiate a query in an Azure function via the [[Query Attribute]] 
+
+```csharp
+
+        /// <summary>
+        /// List all accounts below a given threshold balance..
+        /// </summary>
+        /// <param name="req">
+        /// The HTTP request trigger with the parameters to use in the body as application/json
+        /// </param>
+        /// <remarks>
+        /// This sets up a new [Query], posts the 
+        /// </remarks>
+        [FunctionName(nameof(AccountsBelowThresholdQuery))]
+        public static async Task<HttpResponseMessage> AccountsBelowThresholdQuery(
+            [HttpTrigger(AuthorizationLevel.Function, "POST", Route = @"AccountsBelowThresholdQuery")]HttpRequestMessage req,
+            [QueryAttribute("Bank","Accounts Below Threshold")] Query qryAccountsBelowThresholdQuery
+            )
+        {
+           //  - - 8< - - - - - - - - 
+```
+
 ## Events
 
 The events in the execution history of a query are:-
@@ -16,3 +38,4 @@ In addition the query can request the execution of [[projection]] or [[classific
 ## Projections
 
 The built-in projections for a query are:-
+* **Output Locations** - The set of places to send the results once the query completes
