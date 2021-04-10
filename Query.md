@@ -35,6 +35,11 @@ The events in the execution history of a query are:-
 
 In addition the query can request the execution of [[projection]] or [[classification]] and the events for this will be added to the query's underlying [[event stream]]
 
+* **Projection Requested** - The query requested a projection to be run
+* **Projection Value Returned** - The projection completed and results were made available to the query
+* **Classification Requested** - The query requested a classification of an entity
+* **Classification Result Returned** - The classifier was run over the requested entity [[event stream]] and results returned to the query
+
 ## Projections
 
 The built-in projections for a query are:-
