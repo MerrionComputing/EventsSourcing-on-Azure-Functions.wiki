@@ -2,6 +2,32 @@
 
 The Command class is part of the [[CQRS Support]] in this event sourcing library.  It allows for the creation of a special [[event stream]] backed entity which represents a command which is then used to track the progress of that command.  
 
+You can instantiate a command in an Azure function via a bound parameter using the [[Command Attribute]]
+
+```csharp
+        /// <summary>
+        /// Apply accrued interest to an account
+        /// </summary>
+        /// <param name="accountnumber">
+        /// The account number to use for the account to have any accrued interest applied.
+        /// </param>
+        /// <param name="cmdApplyAccruedInterest">
+        /// The command orchestration that will perform the steps in turn
+        /// </param>
+        /// <remarks>
+        /// This is a multi-step command, first -if needed- extend an overdraft to cover the 
+        /// accrued interest then apply the interest itself
+        /// </remarks>
+        [FunctionName(nameof(ApplyAccruedInterestCommand))]
+        public static async Task<HttpResponseMessage> ApplyAccruedInterestCommand(
+                      [HttpTrigger(AuthorizationLevel.Function, "POST", Route = @"ApplyAccruedInterest/{accountnumber}")]HttpRequestMessage req,
+                      string accountnumber,
+                      [Command("Bank", "Apply Accrued Interest")] Command cmdApplyAccruedInterest)
+        {
+
+            // - - - - 8< - - - - - - - - 
+```
+
 ## Events
 
 The events in the execution history of a command are:-
