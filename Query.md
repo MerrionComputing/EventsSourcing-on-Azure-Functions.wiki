@@ -44,3 +44,8 @@ In addition the query can request the execution of [[projection]] or [[classific
 
 The built-in projections for a query are:-
 * **Output Locations** - The set of places to send the results once the query completes
+
+## Classifications
+
+The built-in classifications for a query are:-
+* **Query Complete** - Is the query processing complete (this can be used to delete or archive the query [[event stream]] as the business need dictates)
