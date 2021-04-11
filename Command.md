@@ -51,3 +51,8 @@ The built-in projections that can run over a command's event stream are:-
 * **Parameter Values** - Returns the set of parameters set for this command execution (as name-value pairs)
 * **Execution State** - Returns the current execution state of the command.
 
+## Classifications
+
+The built-in classifications that can run over a command's event stream are:-
+* **Command Completed** - Has the command successfully completed its execution
+* **Command In Error** - Has the command been halted because it encountered a fatal error
