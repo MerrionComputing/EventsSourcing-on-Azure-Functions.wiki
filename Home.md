@@ -48,6 +48,10 @@ An event stream is the sequential history of all the events that have occurred t
 A projection is a piece of code that runs over the event stream for an entity in order to derive some state information about that entity. 
 (More detail in [[this overview|Projection]])
 
+### Notifications overview
+Notification messages are published when an event is saved to an [[event stream]] or when a [[projection]] is run, and these can be used to connect together different parts of a serverless system swarm.
+(More detail in [[this overview|Notifications]])
+
 ### Azure Table implementation
 
 In this implementation the domain and entity type specify the specific table that the event stream is stored in and the unique entity instance identifier is the partition key in that table.  Events are stored in that table with the sequence number (incremental and zero padded) stored in the row key.
