@@ -50,7 +50,7 @@ A projection is a piece of code that runs over the event stream for an entity in
 
 ### Notifications overview
 Notification messages are published when an event is saved to an [[event stream]] or when a [[projection]] is run, and these can be used to connect together different parts of a serverless system swarm.
-(More detail in [[this overview|Notifications]])
+(More detail in [[this overview|Notification]])
 
 ### Azure Table implementation
 
