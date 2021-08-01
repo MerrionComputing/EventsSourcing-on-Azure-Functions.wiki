@@ -31,16 +31,16 @@ You can instantiate a command in an Azure function via a bound parameter using t
 ## Events
 
 The events in the execution history of a command are:-
-* **Created** - This occurs when a new command is started
+* **Created** - This occurs when a new command instance is created
 * **Parameter Value Set** - A parameter that will be used in the execution of the command has been set or changed.
-* **Fatal error occurred** - An error has happened that prevents the command completing.  
-* **Command Step Initiated** - A particular named step in processing the command has initiated.
+* **[[Fatal error occurred|Fatal Error Occurred Event]]** - An error has happened that prevents the command completing.  
+* **[[Command Step Initiated|Command Step Initiated Event]]** - A particular named step in processing the command has initiated.
 * **Command Step Completed** - A named step in the command orchestration has completed.
-* **Completed** - The command orchestration is complete.
+* **[[Completed|Command Completed Event]]** - The command orchestration is complete.
 
 In addition the command can have the following events relating to [[projection]] and [[classification]] execution that have happened on behalf of that command :- 
-* **Projection Requested** - The command requested a projection to be run
-* **Projection Value Returned** - The projection completed and results were made available to the command
+* **[[Projection Requested|Projection Requested Event]]** - The command requested a projection to be run
+* **[[Projection Value Returned|Projection Value Returned Event]]** - The projection completed and results were made available to the command
 * **Classification Requested** - The command requested a classification of an entity
 * **Classification Result Returned** - The classifier was run over the requested entity [[event stream]]
 
