@@ -5,3 +5,6 @@ This event is added to the [[event stream]] of a [[command]] or [[query]] when i
 ## Properties
 
 * **ProjectionDomainName** - The domain name of the event stream over which the projection is to be run
+* **ProjectionEntityTypeName** - The entity type for which the projection will be run
+* **ProjectionInstanceKey** - The unique instance of the event stream over which the projection should run
+* **ProjectionTypeName** - The name of the projection to run over that event stream
