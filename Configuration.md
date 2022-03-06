@@ -1,6 +1,6 @@
 There are a number of configuration settings that affect how (and where) this library stores the data for its underlying event streams and also how events are identified for processing.
 
-These can be stored in the application settings or in a .config file named appsettings.json, config.local.json, config.json or connectionstrings.json
+These can be stored in the application settings, environment variables or in a .config file named appsettings.json, config.local.json, config.json or connectionstrings.json
 
 ## Connection strings
 
@@ -11,10 +11,6 @@ This is to allow you to switch environments (between dev, test, production for e
 
 Because you may wish to store different types of data in different locations the library allows configuration of the event stream underlying storage by an [[EventStreamSettings]] configuration set.  If no event stream setting matches then the application will default to the configuration string with the name *EventStreamConnectionString*
 
-## Event mapping
+For example if you want to store the *Bank.Account* entities in an Azure table which has the connection string called _BankAccountConnectionString_ you can specify it as `Bank.Account=Table;BankAccountConnectionString`
 
-In the event storage the type of event is stored as an (ideally human readable) string.  This is mapped to the .NET class that implements that event either by using the [[eventname attribute]] in code or by building an [[event map]] in the configuration.
-
-## Projection mapping
-
-## Classification mapping
+If you want it to be stored in a Blob file instead then change it to `Bank.Account=AppendBlob;BankAccountBlobConnectionString`
